@@ -4,7 +4,7 @@ import TransformControlsController from './editor/TransformControlsController';
 import RigidBodyController from './editor/RigidBodyController';
 import { Select } from '@react-three/postprocessing';
 import useComponents from '../hooks/useComponents';
-import { ReactNode, useMemo } from 'react';
+import { ReactNode, Suspense, useMemo } from 'react';
 import { MeshContext } from '@/data/MeshContext';
 import { useEditorContext } from '@/hooks/useEditorContext';
 import useWorldTransform from '@/hooks/useWorldTransform';
@@ -31,11 +31,13 @@ export default function MeshControllerTemplate({
       )}
       {!isInvisible(entity) && (
         <>
-          {!running ? (
-            <Select enabled={hovered === entity}>{children}</Select>
-          ) : (
-            children
-          )}
+          <Suspense fallback={null}>
+            {!running ? (
+              <Select enabled={hovered === entity}>{children}</Select>
+            ) : (
+              children
+            )}
+          </Suspense>
           {running ? (
             <RigidBodyController entity={entity}>
               <ColliderComponent entity={entity} />
