@@ -23,15 +23,42 @@
             font-size: 1rem;
         }
             &.btn-github,
+            &.btn-google,
             &.github {
                 svg {
                     width: 20px;
                     height: 20px;
                     flex: 0 0 20px;
                     display: inline-block;
-                    margin-right: 8px;
                 }
             }
+
+        &.btn-google {
+            margin-top: 12px;
+            background: variables.$c-google;
+            color: variables.$c-google-text;
+            border: 1px solid variables.$c-google-border;
+            box-shadow: 0 4px 16px variables.$c-google-shadow;
+
+            &:hover:not(:disabled) {
+                background: variables.$c-google-hover;
+            }
+
+            .dark & {
+                background: variables.$c-google-dark;
+                color: variables.$c-white;
+                border-color: variables.$c-border-dark;
+            }
+
+            .dark &:hover:not(:disabled) {
+                background: variables.$c-google-dark-hover;
+            }
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
 
         &:hover {
             background: variables.$c-cyan-hover;

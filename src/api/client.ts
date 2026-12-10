@@ -2,6 +2,8 @@ import axios, { AxiosError } from 'axios';
 import loginData from '../types/LoginData';
 import registerData from '../types/RegisterData';
 import verifyData from '../types/VerifyData';
+import LoginWithGithubData from '../types/LoginWithGithubData';
+import LoginWithGoogleData from '../types/LoginWithGoogleData';
 import UserData from '../types/UserData';
 import ChangeInfoData from '../types/ChangeInfoData';
 import ChangeEmailData from '../types/ChangeEmailData';
@@ -47,8 +49,12 @@ export const userLogin = async (userData: loginData) => {
   return await apiClient.post('/users/login', userData);
 };
 
-export const userLoginWithGithub = async (userData: loginWithGithubData) => {
+export const userLoginWithGithub = async (userData: LoginWithGithubData) => {
   return await apiClient.post('/users/github-login', userData);
+};
+
+export const userLoginWithGoogle = async (userData: LoginWithGoogleData) => {
+  return await apiClient.post('/users/google-login', userData);
 };
 
 export const resendEmail = async (email: string) => {
