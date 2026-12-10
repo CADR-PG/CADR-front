@@ -1,6 +1,7 @@
 import axios, { AxiosError } from 'axios';
 import loginData from '../types/LoginData';
 import registerData from '../types/RegisterData';
+import loginWithGithubData from '../types/LoginWithGithubData';
 import verifyData from '../types/VerifyData';
 import LoginWithGithubData from '../types/LoginWithGithubData';
 import LoginWithGoogleData from '../types/LoginWithGoogleData';
@@ -78,10 +79,6 @@ export const logout = async () => {
 
 export const refreshToken = async () => {
   return await apiClient.post('/users/refresh');
-};
-
-export const fetchLocationLogs = async () => {
-  return await apiClient.get('/users/location-logs');
 };
 
 export const changeUserInfo = async (data: ChangeInfoData) =>
