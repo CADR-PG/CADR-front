@@ -15,6 +15,7 @@ import Dashboard from './pages/Dashboard.tsx';
 import ChangeData from './pages/Profile.tsx';
 import NotFound from './pages/404.tsx';
 import GithubLoginCallback from './pages/GithubLoginCallback.tsx';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 const router = createBrowserRouter([
   {
@@ -70,7 +71,9 @@ createRoot(document.getElementById('root')!).render(
     <StyledEngineProvider enableCssLayer>
       <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <GoogleOAuthProvider clientId="670247110435-0mb7onkrv32rt6igepafkko2kvuukthj.apps.googleusercontent.com">
+          <RouterProvider router={router} />
+        </GoogleOAuthProvider>
       </QueryClientProvider>
     </StyledEngineProvider>
   </StrictMode>,

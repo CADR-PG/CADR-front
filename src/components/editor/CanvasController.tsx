@@ -4,7 +4,6 @@ import {
   GizmoViewport,
   Grid,
   OrbitControls,
-  PerspectiveCamera,
 } from '@react-three/drei';
 import * as THREE from 'three';
 import { RefObject, useEffect, useRef, useState } from 'react';
