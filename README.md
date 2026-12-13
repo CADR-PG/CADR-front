@@ -33,3 +33,21 @@ npm i
 ```bash
 npm run dev
 ```
+
+### 4. Run tests
+```bash
+npm test               # single run (CI)
+npm run test:watch     # watch mode
+npm run test:coverage  # with coverage report (coverage/index.html)
+```
+
+Tests live in `tests/`:
+
+- `tests/unit` – isolated tests of the engine core (ECS, EntityManager,
+  Hierarchy, Command/undo, EventBus, …), stores and utilities,
+- `tests/integration` – several real modules working together (scene loading
+  with nested scenes, editing session with undo, game loop, API client token
+  refresh) and React integration (`tests/integration/react`, run in jsdom).
+
+Tests marked `BUG:` with `it.fails` document known defects – they pass as long
+as the defect exists. After fixing it, change `it.fails` to `it`.
