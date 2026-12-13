@@ -17,7 +17,12 @@ import {
   renameGroupChat,
   startDirectChat,
 } from '../../api/community';
-import type { Chat, ChatId, ChatMessageId, UserId } from '../../types/Community';
+import type {
+  Chat,
+  ChatId,
+  ChatMessageId,
+  UserId,
+} from '../../types/Community';
 import { communityKeys } from './queryKeys';
 
 export function useChats() {

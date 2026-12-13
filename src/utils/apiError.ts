@@ -8,7 +8,9 @@ export function getErrorMessage(error: unknown, fallback: string) {
 }
 
 export function notifyError(error: unknown, fallback = 'Something went wrong') {
-  useSnackbarStore.getState().openSnackbar(getErrorMessage(error, fallback), 'error');
+  useSnackbarStore
+    .getState()
+    .openSnackbar(getErrorMessage(error, fallback), 'error');
 }
 
 export function notifySuccess(message: string) {

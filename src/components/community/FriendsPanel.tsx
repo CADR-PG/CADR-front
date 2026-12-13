@@ -57,7 +57,10 @@ function FriendsPanel({ onOpenChat }: Props) {
             <UserAvatar profile={friend.profile} />
             <div className="community-list__text">{friend.profile.name}</div>
             <div className="community-list__actions">
-              <Button size="small" onClick={() => openChat(friend.profile.userId)}>
+              <Button
+                size="small"
+                onClick={() => openChat(friend.profile.userId)}
+              >
                 Message
               </Button>
               <Button

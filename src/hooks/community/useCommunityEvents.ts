@@ -98,7 +98,9 @@ function useCommunityEvents(enabled: boolean) {
           old
             ? {
                 ...old,
-                items: old.items.filter((p) => p.message.id !== event.messageId),
+                items: old.items.filter(
+                  (p) => p.message.id !== event.messageId,
+                ),
               }
             : old,
       );

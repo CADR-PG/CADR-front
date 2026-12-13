@@ -59,9 +59,7 @@ export const getUserSettings = async () =>
 export const updateUserSettings = async (data: UserSettings) =>
   (await apiClient.put<UserSettings>('/user-settings', data)).data;
 
-export const getFriends = async (
-  params?: PageQuery & { FriendId?: UserId },
-) =>
+export const getFriends = async (params?: PageQuery & { FriendId?: UserId }) =>
   (
     await apiClient.get<OffsetPaginated<Friend>>('/friends', {
       params,
@@ -157,9 +155,8 @@ export const leaveGroupChat = async (chatId: ChatId) =>
   await apiClient.post(`/group-chats/${chatId}/leave`);
 
 export const getChatMembers = async (chatId: ChatId) =>
-  (
-    await apiClient.get<Listed<ChatParticipant>>(`/chats/${chatId}/members`)
-  ).data;
+  (await apiClient.get<Listed<ChatParticipant>>(`/chats/${chatId}/members`))
+    .data;
 
 export const addGroupChatMembers = async (
   chatId: ChatId,
@@ -172,20 +169,16 @@ export const addGroupChatMembers = async (
     )
   ).data;
 
-export const removeGroupChatMember = async (
-  chatId: ChatId,
-  memberId: UserId,
-) => await apiClient.post(`/group-chats/${chatId}/members/${memberId}`);
+export const removeGroupChatMember = async (chatId: ChatId, memberId: UserId) =>
+  await apiClient.post(`/group-chats/${chatId}/members/${memberId}`);
 
 export const promoteGroupChatMember = async (
   chatId: ChatId,
   memberId: UserId,
 ) => await apiClient.post(`/group-chats/${chatId}/members/${memberId}/promote`);
 
-export const demoteGroupChatMember = async (
-  chatId: ChatId,
-  memberId: UserId,
-) => await apiClient.post(`/group-chats/${chatId}/members/${memberId}/demote`);
+export const demoteGroupChatMember = async (chatId: ChatId, memberId: UserId) =>
+  await apiClient.post(`/group-chats/${chatId}/members/${memberId}/demote`);
 
 export const getGroupChatMemberCandidates = async (
   chatId: ChatId,
@@ -216,13 +209,9 @@ export const getChatMessages = async (
     })
   ).data;
 
-export const sendChatMessage = async (
-  chatId: ChatId,
-  data: SendMessageData,
-) =>
-  (
-    await apiClient.post<ChatMessage>(`/chats/${chatId}/send-message`, data)
-  ).data;
+export const sendChatMessage = async (chatId: ChatId, data: SendMessageData) =>
+  (await apiClient.post<ChatMessage>(`/chats/${chatId}/send-message`, data))
+    .data;
 
 export const editChatMessage = async (
   chatId: ChatId,

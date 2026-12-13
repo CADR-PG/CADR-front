@@ -110,7 +110,9 @@ function MessageList({
               {!deleted && (
                 <div className="community-message__actions">
                   <button onClick={() => onReply(message)}>Reply</button>
-                  {mine && <button onClick={() => onEdit(message)}>Edit</button>}
+                  {mine && (
+                    <button onClick={() => onEdit(message)}>Edit</button>
+                  )}
                   {mine && (
                     <button onClick={() => onDelete(message)}>Delete</button>
                   )}

@@ -92,7 +92,8 @@ export function insertMessage(
       const exists = old.pages.some((p) =>
         p.messages.some(
           (m) =>
-            m.id === message.id || (clientMessageId && m.id === clientMessageId),
+            m.id === message.id ||
+            (clientMessageId && m.id === clientMessageId),
         ),
       );
       if (exists) {
@@ -101,7 +102,8 @@ export function insertMessage(
           pages: old.pages.map((page) => ({
             ...page,
             messages: page.messages.map((m) =>
-              m.id === message.id || (clientMessageId && m.id === clientMessageId)
+              m.id === message.id ||
+              (clientMessageId && m.id === clientMessageId)
                 ? message
                 : m,
             ),
@@ -209,7 +211,10 @@ export function useUnpinMessage(chatId: ChatId) {
         communityKeys.pinned(chatId),
         (old) =>
           old
-            ? { ...old, items: old.items.filter((p) => p.message.id !== messageId) }
+            ? {
+                ...old,
+                items: old.items.filter((p) => p.message.id !== messageId),
+              }
             : old,
       ),
   });
