@@ -13,6 +13,7 @@ import RegistrationSuccessful from './pages/RegistrationSuccessful.tsx';
 import Logout from './pages/Logout.tsx';
 import Dashboard from './pages/Dashboard.tsx';
 import ChangeData from './pages/Profile.tsx';
+import Community from './pages/Community.tsx';
 import NotFound from './pages/404.tsx';
 import GithubLoginCallback from './pages/GithubLoginCallback.tsx';
 
@@ -52,6 +53,10 @@ const router = createBrowserRouter([
   {
     path: '/dashboard',
     element: <Dashboard />,
+  },
+  {
+    path: '/community',
+    element: <Community />,
   },
   {
     path: '/login/github/callback',

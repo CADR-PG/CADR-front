@@ -76,6 +76,9 @@ function NavBar() {
             <Link to="/dashboard" className="navbar__link">
               Dashboard
             </Link>
+            <Link to="/community" className="navbar__link">
+              Community
+            </Link>
             <Link to="/change-data" className="navbar__link">
               Change data
             </Link>
@@ -88,6 +91,9 @@ function NavBar() {
           <>
             <Link to="/dashboard" className="navbar__link">
               Dashboard
+            </Link>
+            <Link to="/community" className="navbar__link">
+              Community
             </Link>
             <Link to="/change-data" className="navbar__link">
               Change data
