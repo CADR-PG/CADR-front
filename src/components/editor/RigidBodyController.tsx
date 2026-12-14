@@ -6,7 +6,7 @@ import {
 import RBody from '../../engine/components/RigidBody';
 import useEntityManager from '../../hooks/useEntityManager';
 import ControllerProps from '../../types/ControllerProps';
-import { JSX, useCallback, useMemo, useState } from 'react';
+import { JSX, Suspense, useCallback, useMemo, useState } from 'react';
 import { useEditorContext } from '../../hooks/useEditorContext';
 import physicsHandlers from '../../engine/handlers/Physics';
 import * as THREE from 'three';
@@ -39,6 +39,17 @@ const r = new THREE.Quaternion();
 const s = new THREE.Vector3();
 const e = new THREE.Euler();
 
+function RigidBodyModel({ gltf }: { gltf: GLTF }) {
+  const { data: modelUrl } = useDownloadFile(gltf.source);
+  const model = useGLTF(
+    modelUrl ? normalizeUrl(modelUrl) : '/error.glb',
+    gltf.useDraco,
+    gltf.useMeshOpt,
+  );
+
+  return <Clone object={model.scene ?? null} visible={false} />;
+}
+
 // NOTE: this component is a smoking pile of garbage. proceed with caution.
 export default function RigidBodyController({
   entity,
@@ -63,12 +74,6 @@ export default function RigidBodyController({
 
   // TODO: bad idea.....
   const gltf = em.getComponent(GLTF, entity);
-  const { data: modelUrl } = useDownloadFile(gltf?.source);
-  const model = useGLTF(
-    modelUrl ? normalizeUrl(modelUrl) : '/error.glb',
-    gltf?.useDraco,
-    gltf?.useMeshOpt,
-  );
 
   // sync Transform component with real transformation based on physics
   useAfterPhysicsStep(() => {
@@ -114,7 +119,7 @@ export default function RigidBodyController({
   const setBodyRef = useCallback(
     (ref: RapierRigidBody | null) => {
       if (rbWrite) rbWrite.ref = ref;
-      if (ref) notifyBodyReady(entity, ref);
+      if (ref) notifyBodyReady(entity);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [entity],
@@ -151,7 +156,9 @@ export default function RigidBodyController({
       lockTranslations={rigidBody.lockTranslations}
     >
       {gltf ? (
-        <Clone object={model.scene ?? null} visible={false} />
+        <Suspense fallback={null}>
+          <RigidBodyModel gltf={gltf} />
+        </Suspense>
       ) : (
         <mesh geometry={mesh?.geometry} scale={[1, 1, 1]} visible={false} />
       )}

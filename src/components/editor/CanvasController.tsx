@@ -7,7 +7,7 @@ import {
   PerspectiveCamera,
 } from '@react-three/drei';
 import * as THREE from 'three';
-import { RefObject, useEffect, useRef, useState } from 'react';
+import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
 import ToolbarComponent from './Toolbar';
 import { useEditorContext } from '../../hooks/useEditorContext';
 import useEditorKeys from '../../hooks/useEditorKeys';
@@ -194,7 +194,9 @@ function CanvasController() {
         >
           <EditorFlyControls cameraRef={editCameraRef} active={!running} />
           {running && root && em.getComponent(cEnvironment, root) && (
-            <EnvironmentController entity={root} />
+            <Suspense fallback={null}>
+              <EnvironmentController entity={root} />
+            </Suspense>
           )}
           {/* TODO: set timestep as modifiable value from inside the editor */}
           <Physics
@@ -203,49 +205,51 @@ function CanvasController() {
             debug={false}
             timeStep="vary"
           >
-            {!running && <ambientLight />}
-            {running && root && em.getComponent(Fog, root) && (
-              <FogController entity={root} />
-            )}
-            <AudioListenerProvider>
-              {!running && (
-                <OrbitControls
-                  makeDefault
-                  enableDamping={false}
-                  enabled={!running}
-                />
+            <Suspense fallback={null}>
+              {!running && <ambientLight />}
+              {running && root && em.getComponent(Fog, root) && (
+                <FogController entity={root} />
               )}
-              {!running && <Grid sectionSize={2} infiniteGrid />}
-              {!running && (
-                <GizmoHelper
-                  alignment="top-right"
-                  margin={[80, 80]}
-                  renderPriority={2}
-                >
-                  <GizmoViewport
-                    axisColors={['red', 'green', 'blue']}
-                    labelColor="black"
+              <AudioListenerProvider>
+                {!running && (
+                  <OrbitControls
+                    makeDefault
+                    enableDamping={false}
+                    enabled={!running}
                   />
-                </GizmoHelper>
-              )}
-              {running && <ScriptSystem />}
+                )}
+                {!running && <Grid sectionSize={2} infiniteGrid />}
+                {!running && (
+                  <GizmoHelper
+                    alignment="top-right"
+                    margin={[80, 80]}
+                    renderPriority={2}
+                  >
+                    <GizmoViewport
+                      axisColors={['red', 'green', 'blue']}
+                      labelColor="black"
+                    />
+                  </GizmoHelper>
+                )}
+                {running && <ScriptSystem />}
 
-              <Selection>
-                <EffectComposer
-                  autoClear={false}
-                  multisampling={0}
-                  renderPriority={1}
-                >
-                  <Outline
-                    edgeStrength={1}
-                    visibleEdgeColor={0xffffff}
-                    resolutionX={480}
-                    resolutionY={480}
-                  />
-                </EffectComposer>
-                <RenderSystemWrapper />
-              </Selection>
-            </AudioListenerProvider>
+                <Selection>
+                  <EffectComposer
+                    autoClear={false}
+                    multisampling={0}
+                    renderPriority={1}
+                  >
+                    <Outline
+                      edgeStrength={1}
+                      visibleEdgeColor={0xffffff}
+                      resolutionX={480}
+                      resolutionY={480}
+                    />
+                  </EffectComposer>
+                  <RenderSystemWrapper />
+                </Selection>
+              </AudioListenerProvider>
+            </Suspense>
           </Physics>
         </Canvas>
       </div>
