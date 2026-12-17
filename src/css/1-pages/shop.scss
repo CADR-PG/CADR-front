@@ -654,3 +654,86 @@
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
     }
 }
+
+.form-row--triple {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.form-hint {
+    margin: 6px 0 0;
+    font-size: 0.8rem;
+    color: variables.$c-text-secondary;
+
+    .dark & {
+        color: variables.$c-text-secondary-dark;
+    }
+}
+
+.shop__panel .btn-small {
+    margin-top: 12px;
+}
+
+.btn-small--active {
+    outline: 2px solid variables.$c-cyan;
+
+    .dark & {
+        outline-color: variables.$c-cyan-dark;
+    }
+}
+
+.topup-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.payment-method {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    border: 1px solid variables.$c-border;
+    border-radius: 10px;
+
+    .dark & {
+        border-color: variables.$c-border-dark;
+    }
+
+    &--active {
+        border-color: variables.$c-cyan;
+
+        .dark & {
+            border-color: variables.$c-cyan-dark;
+        }
+    }
+
+    &--disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    &__label {
+        font-weight: 600;
+    }
+
+    &__hint {
+        margin-left: auto;
+        font-size: 0.8rem;
+        color: variables.$c-text-secondary;
+
+        .dark & {
+            color: variables.$c-text-secondary-dark;
+        }
+    }
+}

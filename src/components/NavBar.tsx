@@ -101,6 +101,9 @@ function NavBar() {
             <Link to="/map" className="navbar__link">
               User Map
             </Link>
+            <Link to="/orders" className="navbar__link">
+              Orders
+            </Link>
           </nav>
         </div>
       )}
@@ -116,6 +119,9 @@ function NavBar() {
             </Link>
             <Link to="/map" className="navbar__link">
               User Map
+            </Link>
+            <Link to="/orders" className="navbar__link">
+              Orders
             </Link>
           </>
         ) : null}

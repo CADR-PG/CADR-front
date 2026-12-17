@@ -83,10 +83,52 @@ export type AddGameToStoreData = {
   ageRestriction: number;
   state: GameStates;
   mainSceneFileId: string;
+  amountEur?: number;
+  amountUsd?: number;
 };
 
 export type CreateSnapshotData = {
   gameId: string;
   version: string;
   mainSceneFileId: string;
+};
+
+export type PaymentMethod = 'Stripe' | 'Wallet';
+
+export type BuyGameResult = {
+  orderId: string;
+  checkoutUrl: string | null;
+};
+
+export type TopUpResult = {
+  orderId: string;
+  checkoutUrl: string;
+  currency: string;
+};
+
+export type OrderStatus =
+  | 'Created'
+  | 'Processing'
+  | 'Succeeded'
+  | 'Failed'
+  | 'Expired'
+  | 'Refunded';
+
+export type OrderItem = {
+  orderId: string;
+  gameId: string | null;
+  gameTitle: string | null;
+  isWalletTopUp: boolean;
+  paidWithStripe: boolean;
+  amount: number;
+  currency: string | null;
+  status: OrderStatus;
+  canRefund: boolean;
+  createdAt: string;
+};
+
+export type SetGamePricesData = {
+  amountPln?: number;
+  amountEur?: number;
+  amountUsd?: number;
 };

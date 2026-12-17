@@ -15,6 +15,9 @@ import ChangeData from './pages/Profile.tsx';
 import UserLocationMap from './pages/UserLocationMap.tsx';
 import NotFound from './pages/404.tsx';
 import Game from './pages/Game.tsx';
+import Orders from './pages/Orders.tsx';
+import PaymentSuccess from './pages/PaymentSuccess.tsx';
+import PaymentCancelled from './pages/PaymentCancelled.tsx';
 
 const router = createBrowserRouter([
   {
@@ -60,6 +63,18 @@ const router = createBrowserRouter([
   {
     path: '/map',
     element: <UserLocationMap />,
+  },
+  {
+    path: '/orders',
+    element: <Orders />,
+  },
+  {
+    path: '/payment/success',
+    element: <PaymentSuccess />,
+  },
+  {
+    path: '/payment/cancelled',
+    element: <PaymentCancelled />,
   },
   {
     path: '*',

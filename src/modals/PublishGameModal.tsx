@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import Modal from './ManageProjectModal';
 import ProjectData from '../types/ProjectData';
-import { GameStates } from '../types/Shop';
+import { GameStates, SetGamePricesData } from '../types/Shop';
 import useAddGameToStore from '../hooks/useAddGameToStore';
 import useCreateSnapshot from '../hooks/useCreateSnapshot';
 import usePublishVersion from '../hooks/usePublishVersion';
+import useSetGamePrices from '../hooks/useSetGamePrices';
+import { toMinorUnits } from '../utils/formatPrice';
 import useLoadScene from '../hooks/useLoadScene';
 import { getPublishedGame, PublishedGame } from '../utils/publishedGames';
 import { useEditorSettingsStore } from '../stores/editorSettingsStore';
@@ -27,6 +29,7 @@ export default function PublishGameModal({
   const addGame = useAddGameToStore();
   const createSnapshot = useCreateSnapshot();
   const publishVersion = usePublishVersion();
+  const setPrices = useSetGamePrices();
   const editorProjectId = useEditorStore((s) => s.projectId);
   const editorMainScene = useEditorSettingsStore((s) => s.game);
   const inEditor = editorProjectId === project.id;
@@ -37,7 +40,8 @@ export default function PublishGameModal({
   const pending =
     addGame.status === 'pending' ||
     createSnapshot.status === 'pending' ||
-    publishVersion.status === 'pending';
+    publishVersion.status === 'pending' ||
+    setPrices.status === 'pending';
   const missingMainScene = !mainSceneFileId && (inEditor || !!savedProject);
   const mainSceneWarning = missingMainScene ? (
     <p className="modal-warning">
@@ -61,7 +65,9 @@ export default function PublishGameModal({
           title,
           description: String(data.get('description') || '').trim(),
           version: String(data.get('version') || '').trim(),
-          amount: Number(data.get('amount') || 0),
+          amount: toMinorUnits(Number(data.get('amount') || 0)),
+          amountEur: toMinorUnits(Number(data.get('amountEur') || 0)),
+          amountUsd: toMinorUnits(Number(data.get('amountUsd') || 0)),
           ageRestriction: Number(data.get('ageRestriction') || 0),
           state: String(data.get('state')) as GameStates,
           mainSceneFileId,
@@ -90,6 +96,20 @@ export default function PublishGameModal({
         },
       },
     );
+  };
+
+  const handleSetPrices = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!published) return;
+    const data = new FormData(event.currentTarget);
+    const prices: SetGamePricesData = {};
+    const pln = String(data.get('amountPln') || '');
+    const eur = String(data.get('amountEur') || '');
+    const usd = String(data.get('amountUsd') || '');
+    if (pln !== '') prices.amountPln = toMinorUnits(Number(pln));
+    if (eur !== '') prices.amountEur = toMinorUnits(Number(eur));
+    if (usd !== '') prices.amountUsd = toMinorUnits(Number(usd));
+    setPrices.mutate({ gameId: published.gameId, data: prices });
   };
 
   const handlePublishVersion = () => {
@@ -152,6 +172,44 @@ export default function PublishGameModal({
               <input
                 id={`amount-${project.id}`}
                 name="amount"
+                defaultValue={0}
+                min={0}
+                step={0.01}
+                className="input"
+                type="number"
+                required
+              />
+            </div>
+          </div>
+          <div className="form-row form-row--split">
+            <div>
+              <label
+                htmlFor={`amount-eur-${project.id}`}
+                className="form-label"
+              >
+                Price (EUR)
+              </label>
+              <input
+                id={`amount-eur-${project.id}`}
+                name="amountEur"
+                defaultValue={0}
+                min={0}
+                step={0.01}
+                className="input"
+                type="number"
+                required
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={`amount-usd-${project.id}`}
+                className="form-label"
+              >
+                Price (USD)
+              </label>
+              <input
+                id={`amount-usd-${project.id}`}
+                name="amountUsd"
                 defaultValue={0}
                 min={0}
                 step={0.01}
@@ -259,6 +317,38 @@ export default function PublishGameModal({
             disabled={pending || !published.lastVersionId}
           >
             Publish latest version
+          </button>
+        </div>
+      </form>
+
+      <form onSubmit={handleSetPrices}>
+        <div className="form-row form-row--triple">
+          {(
+            [
+              ['amountPln', 'PLN'],
+              ['amountEur', 'EUR'],
+              ['amountUsd', 'USD'],
+            ] as const
+          ).map(([name, label]) => (
+            <div key={name}>
+              <label htmlFor={`${name}-${project.id}`} className="form-label">
+                {label}
+              </label>
+              <input
+                id={`${name}-${project.id}`}
+                name={name}
+                min={0}
+                step={0.01}
+                className="input"
+                type="number"
+                placeholder="unchanged"
+              />
+            </div>
+          ))}
+        </div>
+        <div className="modal-actions">
+          <button type="submit" className="btn-small" disabled={pending}>
+            Update prices
           </button>
         </div>
       </form>

@@ -14,6 +14,11 @@ import type {
 } from '../types/Assets';
 import type {
   AddGameToStoreData,
+  BuyGameResult,
+  OrderItem,
+  PaymentMethod,
+  SetGamePricesData,
+  TopUpResult,
   CreateSnapshotData,
   GameReadModel,
   GameShopCard,
@@ -222,8 +227,33 @@ export const getWalletBalance = async () => {
   return await apiClient.post<string>('/shop/wallet-balance');
 };
 
-export const buyGame = async (gameId: string) => {
-  return await apiClient.post('/shop/buy-game', { gameId });
+export const buyGame = async (
+  gameId: string,
+  paymentMethod: PaymentMethod = 'Stripe',
+) => {
+  return await apiClient.post<BuyGameResult>('/shop/buy-game', {
+    gameId,
+    paymentMethod,
+  });
+};
+
+export const topUpWallet = async (amount: number) => {
+  return await apiClient.post<TopUpResult>('/shop/wallet/top-up', { amount });
+};
+
+export const getMyOrders = async () => {
+  return await apiClient.get<OrderItem[]>('/shop/orders');
+};
+
+export const refundOrder = async (orderId: string) => {
+  return await apiClient.post(`/shop/orders/${orderId}/refund`);
+};
+
+export const setGamePrices = async (
+  gameId: string,
+  data: SetGamePricesData,
+) => {
+  return await apiClient.post(`/shop/${gameId}/prices`, data);
 };
 
 export const playGame = async (gameId: string) => {

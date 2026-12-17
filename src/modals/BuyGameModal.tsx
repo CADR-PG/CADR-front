@@ -1,8 +1,14 @@
+import { useEffect, useState } from 'react';
 import Modal from './ManageProjectModal';
 import useBuyGame from '../hooks/useBuyGame';
 import useWalletBalance from '../hooks/useWalletBalance';
-import { StoreGame } from '../types/Shop';
-import { formatPrice } from '../utils/formatPrice';
+import { PaymentMethod, StoreGame } from '../types/Shop';
+import {
+  formatPrice,
+  getStripeMinimum,
+  isStripePayable,
+} from '../utils/formatPrice';
+import { parseWallet } from '../utils/parseWallet';
 
 type BuyGameModalProps = {
   game: StoreGame | null;
@@ -12,18 +18,38 @@ type BuyGameModalProps = {
 export default function BuyGameModal({ game, onClose }: BuyGameModalProps) {
   const buyGame = useBuyGame();
   const wallet = useWalletBalance();
+  const [method, setMethod] = useState<PaymentMethod>('Stripe');
   const buying = buyGame.status === 'pending';
+
+  const stripeAvailable = game
+    ? isStripePayable(game.amount, game.currency)
+    : true;
+
+  useEffect(() => {
+    setMethod(stripeAvailable ? 'Stripe' : 'Wallet');
+  }, [game?.id, stripeAvailable]);
 
   if (!game) return null;
 
   const isFree = game.amount <= 0;
+  const walletInfo = parseWallet(wallet.data?.data);
+  const walletCovers =
+    walletInfo.currency === game.currency && walletInfo.amount >= game.amount;
 
   const handleConfirm = () => {
-    buyGame.mutate(game.id, {
-      onSuccess: () => {
-        onClose();
+    buyGame.mutate(
+      {
+        gameId: game.id,
+        paymentMethod: isFree ? 'Stripe' : method,
       },
-    });
+      { onSuccess: onClose },
+    );
+  };
+
+  const confirmLabel = () => {
+    if (buying) return 'Processing...';
+    if (isFree) return 'Add to library';
+    return method === 'Stripe' ? 'Pay with Stripe' : 'Pay with wallet';
   };
 
   return (
@@ -48,6 +74,43 @@ export default function BuyGameModal({ game, onClose }: BuyGameModalProps) {
           </div>
         )}
       </div>
+      {!isFree && (
+        <div className="payment-methods">
+          <label
+            className={`payment-method ${method === 'Stripe' ? 'payment-method--active' : ''} ${stripeAvailable ? '' : 'payment-method--disabled'}`}
+          >
+            <input
+              type="radio"
+              name="payment-method"
+              checked={method === 'Stripe'}
+              disabled={!stripeAvailable}
+              onChange={() => setMethod('Stripe')}
+            />
+            <span className="payment-method__label">Card (Stripe)</span>
+            {!stripeAvailable && (
+              <span className="payment-method__hint">
+                Minimum {getStripeMinimum(game.currency).toFixed(2)}{' '}
+                {game.currency}
+              </span>
+            )}
+          </label>
+          <label
+            className={`payment-method ${method === 'Wallet' ? 'payment-method--active' : ''} ${walletCovers ? '' : 'payment-method--disabled'}`}
+          >
+            <input
+              type="radio"
+              name="payment-method"
+              checked={method === 'Wallet'}
+              disabled={!walletCovers}
+              onChange={() => setMethod('Wallet')}
+            />
+            <span className="payment-method__label">Wallet</span>
+            {!walletCovers && (
+              <span className="payment-method__hint">Insufficient funds</span>
+            )}
+          </label>
+        </div>
+      )}
       <div className="modal-actions">
         <button
           type="button"
@@ -63,7 +126,7 @@ export default function BuyGameModal({ game, onClose }: BuyGameModalProps) {
           onClick={handleConfirm}
           disabled={buying}
         >
-          {buying ? 'Processing...' : isFree ? 'Add to library' : 'Buy'}
+          {confirmLabel()}
         </button>
       </div>
     </Modal>
