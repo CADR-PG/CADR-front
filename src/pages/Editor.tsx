@@ -18,6 +18,9 @@ import { loadScene } from '@/engine/Scene';
 import { Asset, useEditorSettingsStore } from '@/stores/editorSettingsStore';
 import { useEditorStore } from '@/stores/editorStore';
 import { AssetsFile } from '@/types/Assets';
+import { init } from 'recast-navigation';
+
+await init();
 
 function isScene(
   asset: Asset,

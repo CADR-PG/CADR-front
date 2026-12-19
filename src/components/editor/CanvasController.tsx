@@ -7,7 +7,7 @@ import {
   PerspectiveCamera,
 } from '@react-three/drei';
 import * as THREE from 'three';
-import { RefObject, useRef, useState } from 'react';
+import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
 import ToolbarComponent from './Toolbar';
 import { useEditorContext } from '../../hooks/useEditorContext';
 import useEditorKeys from '../../hooks/useEditorKeys';
@@ -40,6 +40,10 @@ import {
   DialogTitle,
 } from '@mui/material';
 import useEditorCameraMovement from '../../hooks/useEditorCameraMovement';
+import EnvironmentController from './EnvironmentController';
+import FogController from './FogController';
+import cEnvironment from '@/engine/components/Environment';
+import Fog from '@/engine/components/Fog';
 
 // useEditorCameraMovement uses r3f hooks (useThree/useFrame), which only
 // work inside the <Canvas> tree - CanvasController itself renders the
@@ -64,6 +68,8 @@ function CanvasController() {
   const [item, setItem] = useState<AssetsFile | null>(null);
   const isGame = isGameRoute();
   const editCameraRef = useRef<THREE.PerspectiveCamera>(null!);
+  const [canvas, setCanvas] = useState<HTMLCanvasElement>(null!);
+  const root = em.getScene()?.root;
   useEditorKeys();
   RectAreaLightTexturesLib.init();
 
@@ -108,6 +114,66 @@ function CanvasController() {
     [scenes, loadScene, saveScene, replaceScene, isGame],
   );
 
+  useEffect(() => {
+    if (!canvas || !running) return;
+
+    const handler = async () => {
+      await canvas.requestPointerLock();
+    };
+
+    const updatePosition = (e: MouseEvent) => {
+      const m = ECS.instance.state.mouse;
+      m.movementX += e.movementX;
+      m.movementY += e.movementY;
+    };
+
+    const lockChangeAlert = () => {
+      ECS.instance.state.locked = document.pointerLockElement === canvas;
+      ECS.instance.state.mouse.movementX = 0;
+      ECS.instance.state.mouse.movementY = 0;
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      ECS.instance.state.input.add(e.code);
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      ECS.instance.state.input.delete(e.code);
+    };
+
+    const onMouseDown = (e: MouseEvent) => {
+      if (!running) {
+        ECS.instance.state.mouse.buttons = 0;
+      }
+      ECS.instance.state.mouse.buttons = e.buttons;
+    };
+
+    const onMouseUp = (e: MouseEvent) => {
+      if (!running) {
+        ECS.instance.state.mouse.buttons = 0;
+      }
+      ECS.instance.state.mouse.buttons = e.buttons;
+    };
+
+    canvas.addEventListener('click', handler);
+    document.addEventListener('mousemove', updatePosition);
+    canvas.addEventListener('mousedown', onMouseDown);
+    canvas.addEventListener('mouseup', onMouseUp);
+    document.addEventListener('pointerlockchange', lockChangeAlert);
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keyup', onKeyUp);
+
+    return () => {
+      canvas.removeEventListener('click', handler);
+      document.removeEventListener('mousemove', updatePosition);
+      canvas.removeEventListener('mousedown', onMouseDown);
+      canvas.removeEventListener('mouseup', onMouseUp);
+      document.removeEventListener('pointerlockchange', lockChangeAlert);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keyup', onKeyUp);
+    };
+  }, [canvas, running]);
+
   return (
     <>
       <div className="canvas-container">
@@ -122,13 +188,13 @@ function CanvasController() {
               : undefined,
           }}
           shadows
-          frameloop={'always'}
+          frameloop={running ? 'always' : 'demand'}
           onCreated={({ camera }) => setCamera(camera)}
           ref={(node) => {
             drop(node);
+            setCanvas(node);
           }}
         >
-          {/* <Sky distance={450000} sunPosition={[0, 1, 0]} /> */}
           {/* Explicit, always-mounted edit-viewport camera - given directly
               to OrbitControls below so it can never end up bound to
               whichever camera happens to be the scene's active default
@@ -139,45 +205,64 @@ function CanvasController() {
             position={[3, 2, -3]}
           />
           <EditorFlyControls cameraRef={editCameraRef} active={!running} />
-          <Physics colliders="hull" paused={!running} debug={!isGame}>
-            <AudioListenerProvider>
-              <OrbitControls
-                camera={editCameraRef.current ?? undefined}
-                makeDefault
-                enableDamping={false}
-                enabled={!running}
-              />
-              {!running && <Grid sectionSize={2} infiniteGrid />}
-              {!running && (
-                <GizmoHelper
-                  alignment="top-right"
-                  margin={[80, 80]}
-                  renderPriority={2}
-                >
-                  <GizmoViewport
-                    axisColors={['red', 'green', 'blue']}
-                    labelColor="black"
-                  />
-                </GizmoHelper>
+          {running && root && em.getComponent(cEnvironment, root) && (
+            <Suspense fallback={null}>
+              <EnvironmentController entity={root} />
+            </Suspense>
+          )}
+          {/* TODO: set timestep as modifiable value from inside the editor */}
+          <Physics
+            colliders="hull"
+            paused={!running}
+            debug={!isGame}
+            timeStep="vary"
+          >
+            <Suspense fallback={null}>
+              {!running && <ambientLight />}
+              {running && root && em.getComponent(Fog, root) && (
+                <FogController entity={root} />
               )}
-              {running && <ScriptSystem />}
-
-              <Selection>
-                <EffectComposer
-                  autoClear={false}
-                  multisampling={0}
-                  renderPriority={1}
-                >
-                  <Outline
-                    edgeStrength={1}
-                    visibleEdgeColor={0xffffff}
-                    resolutionX={480}
-                    resolutionY={480}
+              <AudioListenerProvider>
+                {!running && (
+                  <OrbitControls
+                    camera={editCameraRef.current ?? undefined}
+                    makeDefault
+                    enableDamping={false}
+                    enabled={!running}
                   />
-                </EffectComposer>
-                <RenderSystemWrapper />
-              </Selection>
-            </AudioListenerProvider>
+                )}
+                {!running && <Grid sectionSize={2} infiniteGrid />}
+                {!running && (
+                  <GizmoHelper
+                    alignment="top-right"
+                    margin={[80, 80]}
+                    renderPriority={2}
+                  >
+                    <GizmoViewport
+                      axisColors={['red', 'green', 'blue']}
+                      labelColor="black"
+                    />
+                  </GizmoHelper>
+                )}
+                {running && <ScriptSystem />}
+
+                <Selection>
+                  <EffectComposer
+                    autoClear={false}
+                    multisampling={0}
+                    renderPriority={1}
+                  >
+                    <Outline
+                      edgeStrength={1}
+                      visibleEdgeColor={0xffffff}
+                      resolutionX={480}
+                      resolutionY={480}
+                    />
+                  </EffectComposer>
+                  <RenderSystemWrapper />
+                </Selection>
+              </AudioListenerProvider>
+            </Suspense>
           </Physics>
         </Canvas>
       </div>

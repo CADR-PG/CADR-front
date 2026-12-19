@@ -7,17 +7,18 @@ import Register from './pages/Register.tsx';
 import Login from './pages/Login.tsx';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { GlobalStyles, StyledEngineProvider } from '@mui/material';
 import EmailConfirmation from './pages/EmailConfirmation.tsx';
 import RegistrationSuccessful from './pages/RegistrationSuccessful.tsx';
 import Logout from './pages/Logout.tsx';
 import Dashboard from './pages/Dashboard.tsx';
 import ChangeData from './pages/Profile.tsx';
-import UserLocationMap from './pages/UserLocationMap.tsx';
 import NotFound from './pages/404.tsx';
 import Game from './pages/Game.tsx';
 import Orders from './pages/Orders.tsx';
 import PaymentSuccess from './pages/PaymentSuccess.tsx';
 import PaymentCancelled from './pages/PaymentCancelled.tsx';
+import GithubLoginCallback from './pages/GithubLoginCallback.tsx';
 
 const router = createBrowserRouter([
   {
@@ -61,8 +62,8 @@ const router = createBrowserRouter([
     element: <Dashboard />,
   },
   {
-    path: '/map',
-    element: <UserLocationMap />,
+    path: '/login/github/callback',
+    element: <GithubLoginCallback />,
   },
   {
     path: '/orders',
@@ -86,8 +87,11 @@ const queryClient = new QueryClient();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    <StyledEngineProvider enableCssLayer>
+      <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </StyledEngineProvider>
   </StrictMode>,
 );

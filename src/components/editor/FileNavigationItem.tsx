@@ -14,6 +14,7 @@ import { useEditorContext } from '../../hooks/useEditorContext';
 import { useEffect, useRef } from 'react';
 import useSaveScene from '../../hooks/useSaveScene';
 import { useParams } from 'react-router-dom';
+import useBackToDashboard from '@/hooks/useBackToDashboard';
 import SnackbarProvider from '../SnackbarProvider';
 import { useState } from 'react';
 import useEntityManager from '../../hooks/useEntityManager';
@@ -41,6 +42,7 @@ function FileNavigationItem() {
   const { data, mutate: upload } = useUploadFile();
   const { data: replaceData, mutate: replace } = useReplaceFile();
   const { uuid } = useParams();
+  const handleBackToDashboard = useBackToDashboard();
   const filePickerRef = useRef<(HTMLInputElement | null)[]>([]);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState<string>(null!);
@@ -190,6 +192,7 @@ function FileNavigationItem() {
         </MenuItem>
         <MenuItem onClick={saveCurrentScene}>Save scene (Ctrl+S)</MenuItem>
         <MenuItem onClick={() => setPublishOpen(true)}>Publish...</MenuItem>
+        <MenuItem onClick={handleBackToDashboard}>Back to dashboard</MenuItem>
       </NavigationItem>
       {publishOpen && (
         <PublishGameModal
