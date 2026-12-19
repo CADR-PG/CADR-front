@@ -79,6 +79,9 @@ function NavBar() {
             <Link to="/change-data" className="navbar__link">
               Change data
             </Link>
+            <Link to="/orders" className="navbar__link">
+              Orders
+            </Link>
           </nav>
         </div>
       )}
@@ -91,6 +94,9 @@ function NavBar() {
             </Link>
             <Link to="/change-data" className="navbar__link">
               Change data
+            </Link>
+            <Link to="/orders" className="navbar__link">
+              Orders
             </Link>
           </>
         ) : null}
@@ -105,14 +111,7 @@ function NavBar() {
             </Link>
           </>
         ) : (
-          <>
-            <Link to="/register" className="btn-primary">
-              Register now
-            </Link>
-            <Link to="/login" className="btn-primary">
-              Login
-            </Link>
-          </>
+          <></>
         )}
       </div>
     </header>

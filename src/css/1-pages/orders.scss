@@ -1,0 +1,102 @@
+@use "../0-site/variables";
+
+.l-section--orders {
+    padding: 48px 20px 80px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.orders-page__title {
+    margin: 0 0 24px;
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.orders {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &__item {
+        display: grid;
+        grid-template-columns: 1fr auto auto auto;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 16px;
+        background: variables.$c-card-bg;
+        border: 1px solid variables.$c-border;
+        border-radius: 12px;
+
+        .dark & {
+            background: variables.$c-card-bg-dark;
+            border-color: variables.$c-border-dark;
+        }
+    }
+
+    &__main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__title {
+        font-weight: 700;
+    }
+
+    &__meta {
+        font-size: 0.8rem;
+        color: variables.$c-text-secondary;
+
+        .dark & {
+            color: variables.$c-text-secondary-dark;
+        }
+    }
+
+    &__amount {
+        font-weight: 700;
+    }
+
+    &__status {
+        padding: 2px 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border-radius: 999px;
+        background: variables.$c-badge-bg;
+        color: variables.$c-cyan;
+
+        .dark & {
+            background: variables.$c-badge-bg-dark;
+            color: variables.$c-cyan-dark;
+        }
+
+        &--succeeded {
+            color: variables.$c-price-free;
+
+            .dark & {
+                color: variables.$c-price-free-dark;
+            }
+        }
+
+        &--failed,
+        &--expired {
+            color: variables.$c-error;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        gap: 8px;
+        min-width: 130px;
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 700px) {
+    .orders__item {
+        grid-template-columns: 1fr auto;
+    }
+}

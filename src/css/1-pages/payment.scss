@@ -1,0 +1,74 @@
+@use "../0-site/variables";
+
+.payment-result {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 1rem;
+
+    &__inner {
+        max-width: 520px;
+        text-align: center;
+        margin: 0 auto;
+    }
+
+    &__icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: variables.$c-price-free;
+
+        .dark & {
+            background: variables.$c-price-free-dark;
+        }
+
+        &--pending {
+            background: transparent;
+            border: 4px solid variables.$c-border;
+            border-top-color: variables.$c-cyan;
+            animation: payment-spin 0.9s linear infinite;
+
+            .dark & {
+                background: transparent;
+                border-color: variables.$c-border-dark;
+                border-top-color: variables.$c-cyan-dark;
+            }
+        }
+
+        &--failed {
+            background: variables.$c-error;
+
+            .dark & {
+                background: variables.$c-error;
+            }
+        }
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 1.8rem;
+    }
+
+    &__message {
+        margin-top: 0.5rem;
+        color: variables.$c-text-secondary;
+
+        .dark & {
+            color: variables.$c-text-secondary-dark;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 24px;
+    }
+}
+
+@keyframes payment-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

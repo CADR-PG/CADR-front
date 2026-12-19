@@ -14,6 +14,10 @@ import Logout from './pages/Logout.tsx';
 import Dashboard from './pages/Dashboard.tsx';
 import ChangeData from './pages/Profile.tsx';
 import NotFound from './pages/404.tsx';
+import Game from './pages/Game.tsx';
+import Orders from './pages/Orders.tsx';
+import PaymentSuccess from './pages/PaymentSuccess.tsx';
+import PaymentCancelled from './pages/PaymentCancelled.tsx';
 import GithubLoginCallback from './pages/GithubLoginCallback.tsx';
 
 const router = createBrowserRouter([
@@ -24,6 +28,10 @@ const router = createBrowserRouter([
   {
     path: '/editor/:uuid',
     element: <App />,
+  },
+  {
+    path: '/game/:gameId',
+    element: <Game />,
   },
   {
     path: '/register',
@@ -56,6 +64,18 @@ const router = createBrowserRouter([
   {
     path: '/login/github/callback',
     element: <GithubLoginCallback />,
+  },
+  {
+    path: '/orders',
+    element: <Orders />,
+  },
+  {
+    path: '/payment/success',
+    element: <PaymentSuccess />,
+  },
+  {
+    path: '/payment/cancelled',
+    element: <PaymentCancelled />,
   },
   {
     path: '*',
