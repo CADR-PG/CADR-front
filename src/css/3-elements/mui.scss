@@ -236,3 +236,117 @@
 .MuiAlert-filledSuccess {
     background: variables.$c-success;
 }
+
+.MuiTab-root {
+    color: variables.$c-text-secondary;
+    text-transform: none;
+    font-weight: 600;
+
+    &.Mui-selected {
+        color: variables.$c-cyan;
+    }
+
+    .dark & {
+        color: variables.$c-text-secondary-dark;
+
+        &.Mui-selected {
+            color: variables.$c-cyan-dark;
+        }
+    }
+}
+
+.MuiTabs-indicator {
+    background-color: variables.$c-cyan;
+
+    .dark & {
+        background-color: variables.$c-cyan-dark;
+    }
+}
+
+.MuiTabScrollButton-root {
+    color: variables.$c-text;
+
+    .dark & {
+        color: variables.$c-text-dark;
+    }
+}
+
+.MuiChip-root {
+    color: variables.$c-text;
+    background: rgba(14, 165, 233, 0.15);
+
+    .MuiChip-deleteIcon {
+        color: variables.$c-text-secondary;
+    }
+
+    .dark & {
+        color: variables.$c-text-dark;
+        background: rgba(56, 189, 248, 0.2);
+
+        .MuiChip-deleteIcon {
+            color: variables.$c-text-secondary-dark;
+
+            &:hover {
+                color: variables.$c-text-dark;
+            }
+        }
+    }
+}
+
+.MuiDialogTitle-root,
+.MuiDialogContent-root,
+.MuiDialogActions-root {
+    color: variables.$c-text;
+
+    .dark & {
+        color: variables.$c-text-dark;
+    }
+}
+
+.MuiInputBase-input {
+    .dark & {
+        color: variables.$c-text-dark;
+    }
+}
+
+.MuiInputBase-input::placeholder {
+    .dark & {
+        color: variables.$c-text-secondary-dark;
+        opacity: 0.8;
+    }
+}
+
+.MuiBadge-badge {
+    color: variables.$c-button-text;
+    background: variables.$c-cyan;
+
+    .dark & {
+        color: variables.$c-button-text-dark;
+        background: variables.$c-cyan-dark;
+    }
+}
+
+.MuiSelect-icon {
+    .dark & {
+        color: variables.$c-text-secondary-dark;
+    }
+}
+
+.MuiInputBase-input.Mui-disabled {
+    color: variables.$c-text-secondary;
+    -webkit-text-fill-color: variables.$c-text-secondary;
+
+    .dark & {
+        color: variables.$c-text-secondary-dark;
+        -webkit-text-fill-color: variables.$c-text-secondary-dark;
+    }
+
+    &::placeholder {
+        -webkit-text-fill-color: variables.$c-text-secondary;
+        opacity: 0.8;
+
+        .dark & {
+            -webkit-text-fill-color: variables.$c-text-secondary-dark;
+        }
+    }
+}
