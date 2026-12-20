@@ -4,7 +4,6 @@
 @use '0-site/sections';
 
 @use '1-pages/editor';
-@use '1-pages/homepage';
 @use '1-pages/register';
 @use '1-pages/login';
 @use '1-pages/oauth-callback';
@@ -13,6 +12,10 @@
 @use '1-pages/registration-successful';
 @use '1-pages/dashboard';
 @use '1-pages/not-found';
+@use '1-pages/shop';
+@use '1-pages/game';
+@use '1-pages/orders';
+@use '1-pages/payment';
 
 @use '2-components/navbar';
 @use '2-components/hierarchy-window';

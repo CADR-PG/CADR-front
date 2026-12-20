@@ -30,6 +30,7 @@ import { useParams } from 'react-router-dom';
 import useSaveScene from '@/hooks/useSaveScene';
 import { ECS } from '@/engine/ECS';
 import { useEditorSettingsStore } from '@/stores/editorSettingsStore';
+import { isGameRoute } from '@/utils/isGameRoute';
 import {
   Button,
   Dialog,
@@ -64,6 +65,7 @@ function CanvasController() {
   const { mutate: saveScene } = useSaveScene();
   const { scenes, game } = useEditorSettingsStore();
   const [item, setItem] = useState<AssetsFile | null>(null);
+  const isGame = isGameRoute();
   const editCameraRef = useRef<THREE.PerspectiveCamera>(null!);
   const [canvas, setCanvas] = useState<HTMLCanvasElement>(null!);
   const root = em.getScene()?.root;
@@ -94,6 +96,7 @@ function CanvasController() {
   const [_, drop] = useDrop(
     () => ({
       accept: DndTypes.FILE,
+      canDrop: () => !isGame,
       drop: async (item: AssetsFile, _monitor) => {
         const em = ECS.instance.entityManager;
         if (em.getScene().dirty) {
@@ -107,7 +110,7 @@ function CanvasController() {
         canDrop: !!monitor.canDrop(),
       }),
     }),
-    [scenes, loadScene, saveScene, replaceScene],
+    [scenes, loadScene, saveScene, replaceScene, isGame],
   );
 
   useEffect(() => {
@@ -173,7 +176,7 @@ function CanvasController() {
   return (
     <>
       <div className="canvas-container">
-        <ToolbarComponent />
+        {!isGame && <ToolbarComponent />}
         {running && <UISystem />}
         <Canvas
           className="canvas"
@@ -191,6 +194,15 @@ function CanvasController() {
             setCanvas(node);
           }}
         >
+          {/* Explicit, always-mounted edit-viewport camera - given directly
+              to OrbitControls below so it can never end up bound to
+              whichever camera happens to be the scene's active default
+              (e.g. the player camera while Play is running). */}
+          <PerspectiveCamera
+            ref={editCameraRef}
+            makeDefault={!running}
+            position={[3, 2, -3]}
+          />
           <EditorFlyControls cameraRef={editCameraRef} active={!running} />
           {running && root && em.getComponent(cEnvironment, root) && (
             <Suspense fallback={null}>
@@ -201,7 +213,7 @@ function CanvasController() {
           <Physics
             colliders="hull"
             paused={!running}
-            debug={false}
+            debug={!isGame}
             timeStep="vary"
           >
             <Suspense fallback={null}>
@@ -212,6 +224,7 @@ function CanvasController() {
               <AudioListenerProvider>
                 {!running && (
                   <OrbitControls
+                    camera={editCameraRef.current ?? undefined}
                     makeDefault
                     enableDamping={false}
                     enabled={!running}

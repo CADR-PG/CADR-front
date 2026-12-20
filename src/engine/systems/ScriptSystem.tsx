@@ -6,6 +6,7 @@ import { normalizeUrl } from '../components/helpers/material';
 import { sdk } from '@/data/Sdk';
 import { useParams } from 'react-router-dom';
 import { requestFileDownload } from '@/api/client';
+import { isGameRoute } from '@/utils/isGameRoute';
 import { useRapier } from '@react-three/rapier';
 import { EventBus } from '../EventBus';
 import ScriptHolder from '../components/ScriptHolder';
@@ -19,6 +20,10 @@ export default function ScriptSystem() {
   const { world, rapier } = useRapier();
 
   useEffect(() => {
+    if (isGameRoute()) {
+      initialize(true);
+      return;
+    }
     if (!uuid) return;
 
     const controller = new AbortController();
