@@ -28,5 +28,7 @@ certs/
 *.sw?
 
 .env
+.env.local
+.env.*.local
 .envrc
 .direnv/

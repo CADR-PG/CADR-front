@@ -1,7 +1,6 @@
 import { BallCollider } from '@react-three/rapier';
 import ControllerProps from '../../../types/ControllerProps';
 import Ball from '../../../engine/components/colliders/Ball';
-import physicsHandlers from '../../../engine/handlers/Physics';
 import usePhysics from '../../../hooks/usePhysics';
 
 export default function BallColliderController({ entity }: ControllerProps) {
