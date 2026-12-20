@@ -6,11 +6,17 @@ import RBody from './components/RigidBody';
 type Waiter = (ref: RapierRigidBody) => void;
 const waiters = new Map<Entity, Set<Waiter>>();
 
-export function notifyBodyReady(entity: Entity, body: RapierRigidBody) {
-  const set = waiters.get(entity);
-  if (!set) return;
-  waiters.delete(entity);
-  for (const resolve of set) resolve(body);
+export function notifyBodyReady(entity: Entity) {
+  if (!waiters.has(entity)) return;
+
+  queueMicrotask(() => {
+    const set = waiters.get(entity);
+    const body = ECS.instance.entityManager.getComponent(RBody, entity)?.ref;
+    if (!set || !body || !body.isValid()) return;
+
+    waiters.delete(entity);
+    for (const resolve of set) resolve(body);
+  });
 }
 
 export function waitForBody(
