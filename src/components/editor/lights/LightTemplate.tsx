@@ -13,7 +13,7 @@ export default function LightTemplate({
   entity,
   children,
 }: LightTemplateProps) {
-  const colorMap = useLoader(TextureLoader, '/public/lightbulb.png');
+  const colorMap = useLoader(TextureLoader, '/lightbulb.png');
   const { focus, running } = useEditorContext();
   return (
     <group>

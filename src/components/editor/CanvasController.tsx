@@ -4,6 +4,8 @@ import {
   GizmoViewport,
   Grid,
   OrbitControls,
+  PerspectiveCamera,
+  StatsGl,
 } from '@react-three/drei';
 import * as THREE from 'three';
 import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
@@ -67,6 +69,7 @@ function CanvasController() {
   const editCameraRef = useRef<THREE.PerspectiveCamera>(null!);
   const [canvas, setCanvas] = useState<HTMLCanvasElement>(null!);
   const root = em.getScene()?.root;
+  const statsRef = useRef<HTMLDivElement>(null!);
   useEditorKeys();
   RectAreaLightTexturesLib.init();
 
@@ -175,6 +178,7 @@ function CanvasController() {
       <div className="canvas-container">
         <ToolbarComponent />
         {running && <UISystem />}
+        <div ref={statsRef} className="stats-container" />
         <Canvas
           className="canvas"
           onPointerMissed={() => focus(null)}
@@ -191,6 +195,7 @@ function CanvasController() {
             setCanvas(node);
           }}
         >
+          <StatsGl parent={statsRef} />
           <EditorFlyControls cameraRef={editCameraRef} active={!running} />
           {running && root && em.getComponent(cEnvironment, root) && (
             <Suspense fallback={null}>
