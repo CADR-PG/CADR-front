@@ -6,6 +6,7 @@ import { proxy, snapshot, subscribe, unstable_enableOp } from 'valtio';
 import EventState from '@/types/EventState';
 import UpdateData from '@/types/UpdateData';
 import StartData from '@/types/StartData';
+import { Profiler } from './Profiler';
 
 // Glue class that contains the whole logic of ECS.
 // TODO: Maybe add unit tests for this?
@@ -63,7 +64,9 @@ export class ECS {
     // from the beginning but go biased by tutorials lol.
     for (const system of this.systems) {
       // When we find all relevant entities, run the system.
-      system.update(this.query(system.components), data);
+      Profiler.measure(`system:${system.constructor.name}`, () =>
+        system.update(this.query(system.components), data),
+      );
     }
 
     for (const entity of this.entityManager.toDestroy) {

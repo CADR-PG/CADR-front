@@ -15,6 +15,9 @@ import Dashboard from './pages/Dashboard.tsx';
 import ChangeData from './pages/Profile.tsx';
 import NotFound from './pages/404.tsx';
 import GithubLoginCallback from './pages/GithubLoginCallback.tsx';
+import { Profiler } from './engine/Profiler.ts';
+
+(window as any).Profiler = Profiler;
 
 const router = createBrowserRouter([
   {
