@@ -31,7 +31,7 @@ export default function ScriptSystem() {
 
     async function load() {
       // TODO: clear event subscribers here?
-      EventBus.instance.subscribers = {};
+      EventBus.instance.clear();
       ECS.instance.clearSystems();
 
       const root = ECS.instance.entityManager.getScene().root;
@@ -46,7 +46,6 @@ export default function ScriptSystem() {
       for (const file of scripts) {
         try {
           const data = await requestFileDownload(uuid!, file.id, { signal });
-          console.log(data);
           if (signal.aborted) return;
 
           const { default: init } = await import(
@@ -68,7 +67,7 @@ export default function ScriptSystem() {
 
     return () => {
       controller.abort();
-      EventBus.instance.subscribers = {};
+      EventBus.instance.clear();
       ECS.instance.clearSystems();
     };
   }, [uuid, assets]);

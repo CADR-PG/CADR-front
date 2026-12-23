@@ -14,7 +14,6 @@ import {
 
 const physicsHandlers = {
   onCollisionEnter: (payload: CollisionEnterPayload) => {
-    console.log('COLLISION');
     EventBus.instance.publish<CollisionEnter>({
       data: {
         type: 'collisionEnter',
@@ -33,7 +32,6 @@ const physicsHandlers = {
   },
 
   onIntersectionEnter: (payload: CollisionPayload) => {
-    console.log('INTERSECT');
     EventBus.instance.publish<IntersectEnter>({
       data: {
         type: 'intersectEnter',
@@ -50,15 +48,18 @@ const physicsHandlers = {
       },
     });
   },
+};
 
-  onContactForce: (payload: ContactForcePayload) => {
-    EventBus.instance.publish<ContactForce>({
-      data: {
-        type: 'contactForce',
-        payload,
-      },
-    });
-  },
+// Kept separate on purpose: Rapier emits contact force events for every
+// touching pair on every step, so it's only attached while a script listens
+// (see usePhysicsHandlers).
+export const onContactForce = (payload: ContactForcePayload) => {
+  EventBus.instance.publish<ContactForce>({
+    data: {
+      type: 'contactForce',
+      payload,
+    },
+  });
 };
 
 export default physicsHandlers;

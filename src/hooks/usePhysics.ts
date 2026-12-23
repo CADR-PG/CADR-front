@@ -6,9 +6,9 @@ import useEntityManager from './useEntityManager';
 export default function usePhysics<T extends ColliderData>(entity: Entity) {
   const em = useEntityManager();
   const c = em.getComponent(Collider, entity);
-  const t = em.getComponent(Transform, entity);
-
-  if (!t || !c) return {};
+  // `has` instead of `getComponent` - reading the Transform from the snapshot
+  // would re-render colliders on every transform change
+  if (!em.has(Transform, entity) || !c) return {};
 
   return {
     params: {

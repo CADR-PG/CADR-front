@@ -3,7 +3,7 @@ import { snapshot } from 'valtio';
 import Parent from './components/Parent';
 import { ECS } from './ECS';
 import { Entity } from './Entity';
-import Transform from './components/Transform';
+import Transform, { Vec3 } from './components/Transform';
 import Children from './components/Children';
 import RBody from './components/RigidBody';
 import Invisible from './components/Invisible';
@@ -123,6 +123,53 @@ export function toMatrix(t: Transform): Matrix4 {
     ),
     new Vector3(t.scale[0], t.scale[1], t.scale[2]),
   );
+}
+
+// Shared temporaries for the per-frame helpers below.
+const _local = new Matrix4();
+const _p = new Vector3();
+const _q = new Quaternion();
+const _s = new Vector3();
+const _e = new Euler();
+
+// Non-allocating version of getWorldMatrix for code that runs every frame.
+// Writes the result into `out` and returns it.
+export function computeWorldMatrix(entity: Entity, out: Matrix4): Matrix4 {
+  const em = ECS.instance.entityManager;
+  out.identity();
+
+  let current: Entity | null | undefined = entity;
+  while (current) {
+    const components = em.getComponents(current);
+    const t = components['Transform'] as Transform | undefined;
+    if (t) {
+      _p.fromArray(t.position);
+      _e.set(t.rotation[0], t.rotation[1], t.rotation[2], ROTATION_ORDER);
+      _s.fromArray(t.scale);
+      out.premultiply(_local.compose(_p, _q.setFromEuler(_e), _s));
+    }
+    current = (components['Parent'] as Parent | undefined)?.entity;
+  }
+
+  return out;
+}
+
+// Like applyMatrix, but writes into the existing arrays instead of replacing
+// them: valtio then skips unchanged values (e.g. sleeping bodies) and doesn't
+// wrap new arrays in new proxies. Don't use it on transforms an undo command
+// still references (makeDragCommand keeps the previous arrays).
+export function applyMatrixInPlace(t: Transform, m: Matrix4) {
+  m.decompose(_p, _q, _s);
+  _e.setFromQuaternion(_q, ROTATION_ORDER);
+  setVec3(t.position, _p.x, _p.y, _p.z);
+  setVec3(t.rotation, _e.x, _e.y, _e.z);
+  setVec3(t.scale, _s.x, _s.y, _s.z);
+}
+
+function setVec3(v: Vec3, x: number, y: number, z: number) {
+  v[0] = x;
+  v[1] = y;
+  v[2] = z;
 }
 
 export function applyMatrix(t: Transform, m: Matrix4) {

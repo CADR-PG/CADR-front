@@ -28,7 +28,6 @@ function useEditorKeys() {
 
     if (ctrl) {
       if (z) {
-        console.log('Undoing');
         ECS.instance.entityManager.popCommand();
       }
 

@@ -21,6 +21,7 @@ type Subscribers = Partial<
 export class EventBus {
   static #instance: EventBus;
   subscribers: Subscribers = {};
+  #listeners = new Set<() => void>();
 
   public static get instance(): EventBus {
     if (!EventBus.#instance) {
@@ -37,7 +38,29 @@ export class EventBus {
       this.subscribers[event] = [];
     }
     this.subscribers[event]!.push(callback);
-    console.log('subscribers', this.subscribers);
+    this.#notify();
+  }
+
+  clear() {
+    this.subscribers = {};
+    this.#notify();
+  }
+
+  hasSubscribers(event: EventMessageType) {
+    return !!this.subscribers[event]?.length;
+  }
+
+  // Notifies when the set of subscribed events changes, so React can
+  // enable/disable event sources that are expensive to keep on.
+  listen(listener: () => void) {
+    this.#listeners.add(listener);
+    return () => {
+      this.#listeners.delete(listener);
+    };
+  }
+
+  #notify() {
+    this.#listeners.forEach((listener) => listener());
   }
 
   publish<T extends EventMessageData>(event: EventMessage<T>) {
@@ -45,10 +68,8 @@ export class EventBus {
 
     if (!callbacks) return;
 
-    console.log(callbacks);
     for (const callback of callbacks) {
       try {
-        console.log('calling callback', callback);
         callback(event.data);
       } catch (e) {
         console.error(e);

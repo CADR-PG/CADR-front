@@ -188,7 +188,10 @@ function CanvasController() {
               : undefined,
           }}
           shadows
-          frameloop={running ? 'always' : 'demand'}
+          // cap the pixel ratio - at the default [1, 2] HiDPI screens render
+          // 4x the pixels
+          dpr={[1, 1.5]}
+          frameloop="always"
           onCreated={({ camera }) => setCamera(camera)}
           ref={(node) => {
             drop(node);
@@ -238,18 +241,22 @@ function CanvasController() {
                 {running && <ScriptSystem />}
 
                 <Selection>
-                  <EffectComposer
-                    autoClear={false}
-                    multisampling={0}
-                    renderPriority={1}
-                  >
-                    <Outline
-                      edgeStrength={1}
-                      visibleEdgeColor={0xffffff}
-                      resolutionX={480}
-                      resolutionY={480}
-                    />
-                  </EffectComposer>
+                  {/* Outline only highlights hovered objects in the editor,
+                   * so skip the whole post-processing pass while playing */}
+                  {!running && (
+                    <EffectComposer
+                      autoClear={false}
+                      multisampling={0}
+                      renderPriority={1}
+                    >
+                      <Outline
+                        edgeStrength={1}
+                        visibleEdgeColor={0xffffff}
+                        resolutionX={480}
+                        resolutionY={480}
+                      />
+                    </EffectComposer>
+                  )}
                   <RenderSystemWrapper />
                 </Selection>
               </AudioListenerProvider>

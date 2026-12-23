@@ -5,10 +5,10 @@ import useEntityManager from '../../hooks/useEntityManager';
 import Transform from '../../engine/components/Transform';
 import { ECS } from '../../engine/ECS';
 import * as THREE from 'three';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import Parent from '@/engine/components/Parent';
-import useWorldTransform from '@/hooks/useWorldTransform';
+import useTransformSync from '@/hooks/useTransformSync';
 import { applyMatrix, getWorldMatrix, toMatrix } from '@/engine/Hierarchy';
 import { makeDragCommand } from '@/engine/Command';
 
@@ -22,19 +22,13 @@ export default function TransformControlsController({
 }: ControllerProps) {
   const [lDragged, lDrag] = useState(false);
   const em = useEntityManager();
-  const t = useWorldTransform(entity);
   const transform = ECS.instance.entityManager.getComponent(Transform, entity);
   const { running, editingMode, focused, drag, dragged } = useEditorContext();
   const ref = useRef<THREE.Object3D>(null!);
   const parent = em.getComponent(Parent, entity)?.entity;
 
-  useEffect(() => {
-    if (!t) return;
-    ref.current.position.fromArray(t.position);
-    ref.current.rotation.fromArray(t.rotation);
-    ref.current.scale.fromArray(t.scale);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // while dragging, TransformControls owns the object and writes back to ECS
+  useTransformSync(entity, ref, { enabled: !dragged });
 
   useFrame((_) => {
     if (!dragged || !lDragged || !transform) return;
@@ -55,12 +49,7 @@ export default function TransformControlsController({
 
   return (
     <>
-      <object3D
-        position={!dragged ? t!.position : undefined}
-        rotation={!dragged ? t!.rotation : undefined}
-        scale={!dragged ? t!.scale : undefined}
-        ref={ref}
-      />
+      <object3D ref={ref} />
 
       {!running && focused === entity && (
         <TransformControls
