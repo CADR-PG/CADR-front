@@ -36,23 +36,51 @@ describe('Waiter (waiting for physics bodies to mount)', () => {
     expect(result.isValid()).toBe(true);
   });
 
+  // notifyBodyReady(entity) no longer receives the body – it re-reads
+  // RigidBody.ref in a microtask, so the ref has to be mounted on the
+  // component first (as RigidBodyController's ref callback does).
+  const mount = (e: string, body: RapierRigidBody) =>
+    em.addComponent(Object.assign(new RBody(), { ref: body }), e);
+
   it('waits for notifyBodyReady when the body is not mounted yet', async () => {
     const e = em.createEntity();
     const promise = waitForBody(e);
     const body = fakeBody();
 
-    notifyBodyReady(e, body);
+    mount(e, body);
+    notifyBodyReady(e);
 
-    await expect(promise).resolves.toBe(body);
+    const result = await promise;
+    expect(result.isValid).toBe(body.isValid);
   });
 
   it('an invalid (already removed) ref is not returned', async () => {
     const e = em.createEntity();
-    em.addComponent(Object.assign(new RBody(), { ref: fakeBody(false) }), e);
+    mount(e, fakeBody(false));
     const promise = waitForBody(e);
     const fresh = fakeBody();
-    notifyBodyReady(e, fresh);
-    await expect(promise).resolves.toBe(fresh);
+
+    // addComponent won't overwrite an existing component – swap the ref in
+    // place, the same way RigidBodyController's ref callback does.
+    em.getComponent(RBody, e)!.ref = fresh;
+    notifyBodyReady(e);
+
+    const result = await promise;
+    expect(result.isValid).toBe(fresh.isValid);
+    expect(result.isValid()).toBe(true);
+  });
+
+  it('does not resolve while the mounted ref is still invalid', async () => {
+    const e = em.createEntity();
+    const promise = waitForBody(e, 500);
+    mount(e, fakeBody(false));
+    notifyBodyReady(e);
+
+    // Let the microtask run – the waiter must still be pending, so it
+    // eventually hits the timeout instead of resolving with a dead body.
+    await Promise.resolve();
+    vi.advanceTimersByTime(500);
+    await expect(promise).rejects.toThrow(/not mounted/);
   });
 
   it('resolves all concurrent waiters for the same entity', async () => {
@@ -60,8 +88,13 @@ describe('Waiter (waiting for physics bodies to mount)', () => {
     const p1 = waitForBody(e);
     const p2 = waitForBody(e);
     const body = fakeBody();
-    notifyBodyReady(e, body);
-    await expect(Promise.all([p1, p2])).resolves.toEqual([body, body]);
+
+    mount(e, body);
+    notifyBodyReady(e);
+
+    const [r1, r2] = await Promise.all([p1, p2]);
+    expect(r1.isValid).toBe(body.isValid);
+    expect(r2.isValid).toBe(body.isValid);
   });
 
   it('rejects after the timeout', async () => {
@@ -72,6 +105,6 @@ describe('Waiter (waiting for physics bodies to mount)', () => {
   });
 
   it('notifying an entity nobody waits for is harmless', () => {
-    expect(() => notifyBodyReady('nobody', fakeBody())).not.toThrow();
+    expect(() => notifyBodyReady('nobody')).not.toThrow();
   });
 });
