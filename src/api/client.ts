@@ -18,8 +18,7 @@ import RequestFileUploadResponse from '@/types/RequestFileUploadResponse';
 
 const localApiUrl = '/api';
 const productionApiUrl = 'https://api.cadr.games';
-// export const apiUrl = import.meta.env.DEV ? localApiUrl : productionApiUrl;
-export const apiUrl = localApiUrl;
+export const apiUrl = import.meta.env.DEV ? localApiUrl : productionApiUrl;
 
 export const apiClient = axios.create({
   baseURL: apiUrl,
@@ -157,7 +156,9 @@ export const registerFile = async (
 };
 
 export const uploadFileStorage = async (uploadUrl: string, file: File) => {
-  const url = uploadUrl.replace('http://cadr.azurite:10000', '/azurite');
+  const url = import.meta.env.DEV
+    ? uploadUrl.replace('http://cadr.azurite:10000', '/azurite')
+    : uploadUrl;
 
   return await fetch(url, {
     method: 'PUT',
