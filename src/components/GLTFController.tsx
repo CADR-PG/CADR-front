@@ -15,6 +15,7 @@ import { AnimationAction, AnimationMixer } from 'three';
 import { useFrame } from '@react-three/fiber';
 import { ref } from 'valtio';
 import { notifyAnimationReady } from '@/engine/Animation';
+import useTransformSync from '@/hooks/useTransformSync';
 import { EventBus } from '@/engine/EventBus';
 import { AnimationFinished } from '@/engine/events/Animations';
 
@@ -95,21 +96,17 @@ function AnimatedModel({
 }
 
 export default function GLTFController({ entity }: ControllerProps) {
-  const { renderComponents, transform, gltf, PositionalAudioComponent } =
+  const { renderComponents, gltf, PositionalAudioComponent } =
     useComponents(entity);
   const { focused, running } = useMesh(entity);
 
   const { data: modelUrl } = useDownloadFile(gltf?.source);
   const { object, setRef } = useMeshContext();
   const url = modelUrl ? normalizeUrl(modelUrl) : '/error.glb';
+  useTransformSync(entity, object);
 
   return (
-    <group
-      ref={setRef}
-      position={transform?.position}
-      rotation={transform ? [...transform.rotation, 'YXZ'] : [0, 0, 0, 'YXZ']}
-      scale={transform?.scale}
-    >
+    <group ref={setRef}>
       <AnimatedModel
         key={gltf?.source ?? 'error'}
         entity={entity}

@@ -10,6 +10,7 @@ import { useParams } from 'react-router-dom';
 import * as RECAST from 'recast-navigation';
 import { NavMeshHelper } from '@recast-navigation/three';
 import { useEditorContext } from '@/hooks/useEditorContext';
+import { ref } from 'valtio';
 
 export default function NavMeshController({ entity }: ControllerProps) {
   const em = useEntityManager();
@@ -33,10 +34,9 @@ export default function NavMeshController({ entity }: ControllerProps) {
       const map = await fetch(normalizeUrl(data));
       const blob = await map.blob();
       const array = new Uint8Array(await blob.arrayBuffer());
-      console.log('Here', array);
       const { navMesh: mesh } = RECAST.importNavMesh(array);
 
-      nmWrite.mesh = mesh;
+      nmWrite.mesh = ref(mesh);
       navMeshHelper = new NavMeshHelper(mesh);
       if (!running) scene.add(navMeshHelper);
     }

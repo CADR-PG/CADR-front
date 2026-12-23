@@ -10,6 +10,20 @@ import SceneJSON from '@/types/SceneJSON';
 import Command from '@/types/Command';
 
 const INITIAL_CAMERA_POSITION: Vec3 = [3, 2, 3];
+
+// A component's name is only known from an instance. Remember it per class, so
+// lookups don't construct a throwaway component (with its default arrays etc.)
+// on every call - getComponent/has run many times per frame.
+const componentNames = new WeakMap<ComponentType, string>();
+
+function componentName(component: ComponentType): string {
+  let name = componentNames.get(component);
+  if (name === undefined) {
+    name = new component().name;
+    componentNames.set(component, name);
+  }
+  return name;
+}
 export const GAME_SCENE = -1;
 
 interface SceneData {
@@ -81,9 +95,7 @@ export class EntityManager {
   // with scene deserialization. Since we only get JSON back, we need to convert it back to class.
   // Even if the class is really basic, I think.
   registerComponent<T extends Component>(component: ComponentType<T>): void {
-    const instance: T = new component();
-
-    this.mapNameToClass[instance.name] = component;
+    this.mapNameToClass[componentName(component)] = component;
   }
 
   getScene() {
@@ -189,9 +201,7 @@ export class EntityManager {
     const scene = this.find(entity);
     if (!scene) return;
 
-    const instance: T = new component();
-
-    delete scene.entities[entity][instance.name];
+    delete scene.entities[entity][componentName(component)];
   }
 
   removeComponentByName(name: string, entity: Entity): void {
@@ -236,20 +246,10 @@ export class EntityManager {
     component: ComponentType<T>,
     entity: Entity,
   ): T | null {
-    const instance: T = new component();
+    const scene = this.find(entity);
+    if (!scene) return null;
 
-    if (this.has(component, entity)) {
-      const scene = this.find(entity);
-      if (!scene) {
-        console.error(
-          'Catastrophic failure: component exists, but entity doesnt',
-        );
-        return null;
-      }
-      return scene.entities[entity][instance.name] as T;
-    }
-
-    return null;
+    return (scene.entities[entity][componentName(component)] as T) ?? null;
   }
 
   getComponentS(component: string, entity: Entity) {
@@ -277,9 +277,7 @@ export class EntityManager {
     const scene = this.find(entity);
     if (!scene) return false;
 
-    const instance = new component();
-
-    return instance.name in scene.entities[entity];
+    return componentName(component) in scene.entities[entity];
   }
 
   // PERF: cache components for all systems
@@ -350,9 +348,12 @@ export class EntityManager {
     this.savedScene = GAME_SCENE;
   }
 
+  // Every editor change goes through commands, so this is the single place
+  // that marks the scene as having unsaved changes.
   pushCommand(command: Command) {
     this.getScene().history.push(command);
     command.execute();
+    this.markDirty();
   }
 
   popCommand() {
@@ -360,6 +361,13 @@ export class EntityManager {
 
     const command = this.getScene().history.pop();
     command?.undo();
+    this.markDirty();
+  }
+
+  private markDirty() {
+    // the game scene is never saved
+    if (this.currentScene === GAME_SCENE) return;
+    this.getScene().dirty = true;
   }
 
   mapNameToClass: NameToClass = {};

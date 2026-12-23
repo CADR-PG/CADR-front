@@ -1,13 +1,14 @@
 import { RoundCylinderCollider } from '@react-three/rapier';
 import ControllerProps from '../../../types/ControllerProps';
 import RoundCylinder from '../../../engine/components/colliders/RoundCylinder';
-import physicsHandlers from '../../../engine/handlers/Physics';
+import usePhysicsHandlers from '../../../hooks/usePhysicsHandlers';
 import usePhysics from '../../../hooks/usePhysics';
 
 export default function RoundCylinderColliderController({
   entity,
 }: ControllerProps) {
   const { params, args } = usePhysics<RoundCylinder>(entity);
+  const physicsHandlers = usePhysicsHandlers();
   return (
     params && (
       <RoundCylinderCollider

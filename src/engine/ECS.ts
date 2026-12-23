@@ -2,7 +2,7 @@ import { Component } from './Component';
 import { Entity } from './Entity';
 import { System } from './System';
 import { EntityManager } from './EntityManager';
-import { proxy, snapshot, subscribe, unstable_enableOp } from 'valtio';
+import { proxy, snapshot } from 'valtio';
 import EventState from '@/types/EventState';
 import UpdateData from '@/types/UpdateData';
 import StartData from '@/types/StartData';
@@ -16,18 +16,7 @@ export class ECS {
   static #instance: ECS;
 
   private constructor() {
-    unstable_enableOp(true);
     this.entityManager = proxy<EntityManager>(new EntityManager());
-    this.unsub = subscribe(this.entityManager.scenes, (ops) => {
-      if (
-        !this.isRunning &&
-        this.isLoaded &&
-        ops.some(([_, path]) => path.length > 2 && path[1] === 'entities')
-      ) {
-        this.entityManager.getScene().dirty = true;
-      }
-    });
-    this.isLoaded = true;
   }
 
   // Let it be a singleton, why the fuck not.
@@ -73,7 +62,9 @@ export class ECS {
       this.entityManager.destroyEntity(entity);
     }
 
-    this.entityManager.toDestroy = [];
+    if (this.entityManager.toDestroy.length > 0) {
+      this.entityManager.toDestroy = [];
+    }
   }
 
   start(data: StartData) {
@@ -108,8 +99,6 @@ export class ECS {
     return newEntity;
   }
 
-  unsub: () => void;
-  isLoaded: boolean = false;
   isRunning: boolean = false;
   state: EventState = {
     mouse: { movementX: 0, movementY: 0, buttons: 0 },

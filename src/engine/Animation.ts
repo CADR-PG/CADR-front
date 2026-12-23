@@ -8,7 +8,6 @@ export async function playAnimation(
   entity: Entity,
   loop: AnimationActionLoopStyles = LoopOnce,
 ) {
-  console.log('Anims', ECS.instance.entityManager.animations);
   const anims = await waitForAnimation(entity);
   Object.values(anims).forEach((a) => a?.stop());
   if (loop === LoopOnce) {
@@ -63,10 +62,6 @@ export function waitForAnimation(
 
     const timer = setTimeout(() => {
       set.delete(waiter);
-      console.log(
-        'No animations for',
-        ECS.instance.entityManager.getComponents(entity),
-      );
       reject(
         new Error(`Animation not mounted within time limit for ${entity}`),
       );

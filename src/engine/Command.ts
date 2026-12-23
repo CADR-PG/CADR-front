@@ -16,7 +16,6 @@ export function makeSetCommand<T extends Component, S = T>(
   write: S,
   key: keyof S,
 ): Command {
-  console.log(`Setting ${value} for ${String(key)}`);
   const prevValue = write[key];
   return {
     execute: () => {
@@ -34,7 +33,6 @@ export function makeSetVec3Command<T extends Component, S = T>(
   key: keyof S,
   index: 0 | 1 | 2,
 ): Command {
-  console.log(`Setting ${value} for ${String(key)}`);
   const prevValue = (write as Record<keyof S, Vec3>)[key][index];
   return {
     execute: () => {
@@ -52,7 +50,6 @@ export function makeSetPointsCommand(
   index: number,
   xy: number,
 ): Command {
-  console.log(`Setting ${value} for ${String(index)}`);
   const prevValue = write.points[index][xy];
   return {
     execute: () => {

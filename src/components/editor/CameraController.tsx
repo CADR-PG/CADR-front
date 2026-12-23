@@ -6,15 +6,15 @@ import ControllerProps from '../../types/ControllerProps';
 import { useEditorContext } from '../../hooks/useEditorContext';
 import { useRef } from 'react';
 import TransformControlsController from './TransformControlsController';
-import useComponents from '@/hooks/useComponents';
+import useTransformSync from '@/hooks/useTransformSync';
 
 export default function CameraController({ entity }: ControllerProps) {
   const em = useEntityManager();
   const camera = em.getComponent(Camera, entity);
-  const { transform } = useComponents(entity);
   const { running } = useEditorContext();
   const cameraRef = useRef<THREE.PerspectiveCamera>(null!);
   useHelper(!running && cameraRef, THREE.CameraHelper);
+  useTransformSync(entity, cameraRef, { ignoreRoll: true });
 
   return (
     camera && (
@@ -26,9 +26,6 @@ export default function CameraController({ entity }: ControllerProps) {
           fov={camera.fov}
           near={camera.near}
           far={camera.far}
-          position={transform?.position}
-          rotation={[transform?.rotation[0], transform?.rotation[1], 0, 'YXZ']}
-          scale={transform?.scale}
         />
       </>
     )
