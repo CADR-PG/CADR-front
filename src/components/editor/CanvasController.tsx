@@ -4,7 +4,6 @@ import {
   GizmoViewport,
   Grid,
   OrbitControls,
-  PerspectiveCamera,
   StatsGl,
 } from '@react-three/drei';
 import * as THREE from 'three';
