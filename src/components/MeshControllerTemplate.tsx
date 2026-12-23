@@ -4,10 +4,11 @@ import TransformControlsController from './editor/TransformControlsController';
 import RigidBodyController from './editor/RigidBodyController';
 import { Select } from '@react-three/postprocessing';
 import useComponents from '../hooks/useComponents';
-import { ReactNode, Suspense, useMemo } from 'react';
+import { ReactNode, Suspense, useMemo, useRef } from 'react';
 import { MeshContext } from '@/data/MeshContext';
 import { useEditorContext } from '@/hooks/useEditorContext';
-import useWorldTransform from '@/hooks/useWorldTransform';
+import useTransformSync from '@/hooks/useTransformSync';
+import { Object3D } from 'three';
 import { isInvisible, isNestedScene } from '@/engine/Hierarchy';
 
 interface MeshControllerTemplateProps {
@@ -21,7 +22,8 @@ export default function MeshControllerTemplate({
   const { ColliderComponent, object, setRef } = useComponents(entity);
   const { hovered } = useMesh(entity);
   const { running } = useEditorContext();
-  const t = useWorldTransform(entity);
+  const colliderRef = useRef<Object3D>(null);
+  useTransformSync(entity, colliderRef);
   const ctx = useMemo(() => ({ object, setRef }), [object, setRef]);
 
   return (
@@ -45,12 +47,7 @@ export default function MeshControllerTemplate({
           ) : (
             /* Show colliders in editor view. If game is running,
              * RigidBodyController should take that responsibility */
-            <object3D
-              position={t.position}
-              rotation={t.rotation}
-              scale={t.scale}
-              visible={false}
-            >
+            <object3D ref={colliderRef} visible={false}>
               <ColliderComponent entity={entity} />
             </object3D>
           )}

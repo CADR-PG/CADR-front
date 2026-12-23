@@ -16,6 +16,10 @@ import ChangeData from './pages/Profile.tsx';
 import NotFound from './pages/404.tsx';
 import GithubLoginCallback from './pages/GithubLoginCallback.tsx';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { Profiler } from './engine/Profiler.ts';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(window as any).Profiler = Profiler;
 
 const router = createBrowserRouter([
   {

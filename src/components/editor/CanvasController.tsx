@@ -4,6 +4,7 @@ import {
   GizmoViewport,
   Grid,
   OrbitControls,
+  StatsGl,
 } from '@react-three/drei';
 import * as THREE from 'three';
 import { RefObject, Suspense, useEffect, useRef, useState } from 'react';
@@ -67,6 +68,8 @@ function CanvasController() {
   const editCameraRef = useRef<THREE.PerspectiveCamera>(null!);
   const [canvas, setCanvas] = useState<HTMLCanvasElement>(null!);
   const root = em.getScene()?.root;
+  const statsRef = useRef<HTMLDivElement>(null!);
+  const [showStats, setShowStats] = useState(false);
   useEditorKeys();
   RectAreaLightTexturesLib.init();
 
@@ -109,6 +112,18 @@ function CanvasController() {
     }),
     [scenes, loadScene, saveScene, replaceScene],
   );
+
+  // F3 toggles the stats overlay (preventDefault stops the browser's find bar)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'F3' || e.repeat) return;
+      e.preventDefault();
+      setShowStats((show) => !show);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!canvas || !running) return;
@@ -175,6 +190,7 @@ function CanvasController() {
       <div className="canvas-container">
         <ToolbarComponent />
         {running && <UISystem />}
+        <div ref={statsRef} className="stats-container" />
         <Canvas
           className="canvas"
           onPointerMissed={() => focus(null)}
@@ -184,13 +200,17 @@ function CanvasController() {
               : undefined,
           }}
           shadows
-          frameloop={running ? 'always' : 'demand'}
+          // cap the pixel ratio - at the default [1, 2] HiDPI screens render
+          // 4x the pixels
+          dpr={[1, 1.5]}
+          frameloop="always"
           onCreated={({ camera }) => setCamera(camera)}
           ref={(node) => {
             drop(node);
             setCanvas(node);
           }}
         >
+          {showStats && <StatsGl parent={statsRef} />}
           <EditorFlyControls cameraRef={editCameraRef} active={!running} />
           {running && root && em.getComponent(cEnvironment, root) && (
             <Suspense fallback={null}>
@@ -233,18 +253,22 @@ function CanvasController() {
                 {running && <ScriptSystem />}
 
                 <Selection>
-                  <EffectComposer
-                    autoClear={false}
-                    multisampling={0}
-                    renderPriority={1}
-                  >
-                    <Outline
-                      edgeStrength={1}
-                      visibleEdgeColor={0xffffff}
-                      resolutionX={480}
-                      resolutionY={480}
-                    />
-                  </EffectComposer>
+                  {/* Outline only highlights hovered objects in the editor,
+                   * so skip the whole post-processing pass while playing */}
+                  {!running && (
+                    <EffectComposer
+                      autoClear={false}
+                      multisampling={0}
+                      renderPriority={1}
+                    >
+                      <Outline
+                        edgeStrength={1}
+                        visibleEdgeColor={0xffffff}
+                        resolutionX={480}
+                        resolutionY={480}
+                      />
+                    </EffectComposer>
+                  )}
                   <RenderSystemWrapper />
                 </Selection>
               </AudioListenerProvider>

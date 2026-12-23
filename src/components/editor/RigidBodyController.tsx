@@ -6,22 +6,22 @@ import {
 import RBody from '../../engine/components/RigidBody';
 import useEntityManager from '../../hooks/useEntityManager';
 import ControllerProps from '../../types/ControllerProps';
-import { JSX, Suspense, useCallback, useMemo, useState } from 'react';
+import { JSX, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { useEditorContext } from '../../hooks/useEditorContext';
-import physicsHandlers from '../../engine/handlers/Physics';
+import usePhysicsHandlers from '../../hooks/usePhysicsHandlers';
 import * as THREE from 'three';
 import { ECS } from '../../engine/ECS';
 import Transform from '../../engine/components/Transform';
 import { useMeshContext } from '@/hooks/useMeshContext';
 import {
-  applyMatrix,
+  applyMatrixInPlace,
+  computeWorldMatrix,
   flattenHierarchy,
-  getWorldMatrix,
+  getWorldTransform,
   isInRigidBody,
-  toMatrix,
 } from '@/engine/Hierarchy';
 import Parent from '@/engine/components/Parent';
-import useWorldTransform from '@/hooks/useWorldTransform';
+import useTransformSync from '@/hooks/useTransformSync';
 import Collider from '@/engine/components/Collider';
 import ComponentNames from '@/data/ComponentNames';
 import { Clone, useGLTF } from '@react-three/drei';
@@ -29,6 +29,7 @@ import GLTF from '@/engine/components/GLTF';
 import useDownloadFile from '@/hooks/useDownloadFile';
 import { normalizeUrl } from '@/engine/components/helpers/material';
 import { notifyBodyReady } from '@/engine/Waiter';
+import { ref } from 'valtio';
 
 interface RigidBodyControllerProps {
   children: JSX.Element | JSX.Element[];
@@ -37,7 +38,8 @@ interface RigidBodyControllerProps {
 const p = new THREE.Vector3();
 const r = new THREE.Quaternion();
 const s = new THREE.Vector3();
-const e = new THREE.Euler();
+const world = new THREE.Matrix4();
+const local = new THREE.Matrix4();
 
 function RigidBodyModel({ gltf }: { gltf: GLTF }) {
   const { data: modelUrl } = useDownloadFile(gltf.source);
@@ -59,7 +61,7 @@ export default function RigidBodyController({
   const rigidBody = em.getComponent(RBody, entity);
   const rbWrite = ECS.instance.entityManager.getComponent(RBody, entity);
   const { running } = useEditorContext();
-  const t = useWorldTransform(entity);
+  const physicsHandlers = usePhysicsHandlers();
   // const { world } = useRapier();
   // world.forEachCollider((c) => console.log(c.radius()));
   const transformWrite = ECS.instance.entityManager.getComponent(
@@ -70,7 +72,9 @@ export default function RigidBodyController({
   const { object: mesh } = useMeshContext();
   // component mounts on running, initial position will be overwritten
   // when starting the game again
-  const [initial] = useState(() => t);
+  const [initial] = useState(() => getWorldTransform(entity));
+  const objectRef = useRef<THREE.Object3D>(null);
+  useTransformSync(entity, objectRef);
 
   // TODO: bad idea.....
   const gltf = em.getComponent(GLTF, entity);
@@ -94,19 +98,21 @@ export default function RigidBodyController({
     p.set(tr.x, tr.y, tr.z);
     r.set(ro.x, ro.y, ro.z, ro.w);
     s.fromArray(initial.scale);
-    e.setFromQuaternion(r, 'YXZ');
+    world.compose(p, r, s);
 
-    const newT = new Transform(
-      [p.x, p.y, p.z],
-      [e.x, e.y, e.z],
-      [s.x, s.y, s.z],
-    );
-    const world = toMatrix(newT);
-    const local = parent
-      ? getWorldMatrix(parent).invert().multiply(world)
-      : world;
-    applyMatrix(transformWrite, local);
-    world.decompose(mesh.position, mesh.quaternion, mesh.scale);
+    if (parent) {
+      computeWorldMatrix(parent, local).invert().multiply(world);
+    } else {
+      local.copy(world);
+    }
+    // game scene only, no undo history holds these arrays
+    applyMatrixInPlace(transformWrite, local);
+
+    // useTransformSync would do this too, but its useFrame may run before the
+    // physics step, which would show the body one frame late
+    mesh.position.copy(p);
+    mesh.quaternion.copy(r);
+    mesh.scale.copy(s);
   });
 
   const userData = useMemo(
@@ -117,9 +123,9 @@ export default function RigidBodyController({
   );
 
   const setBodyRef = useCallback(
-    (ref: RapierRigidBody | null) => {
-      if (rbWrite) rbWrite.ref = ref;
-      if (ref) notifyBodyReady(entity);
+    (body: RapierRigidBody | null) => {
+      if (rbWrite) rbWrite.ref = body ? ref(body) : null;
+      if (body) notifyBodyReady(entity);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [entity],
@@ -190,12 +196,7 @@ export default function RigidBodyController({
       })}
     </RigidBody>
   ) : !isInRigidBody(entity) ? (
-    <object3D
-      position={t.position}
-      rotation={t.rotation}
-      scale={t.scale}
-      visible={false}
-    >
+    <object3D ref={objectRef} visible={false}>
       {children}
     </object3D>
   ) : null;

@@ -52,7 +52,7 @@ export default function MapDropArea<T extends MaterialData>({
       className={`drop-area ${canDrop ? 'drop-area--drag' : ''}`}
     >
       <img
-        src={data ? normalizeUrl(data) : '/public/blank-texture.png'}
+        src={data ? normalizeUrl(data) : '/blank-texture.png'}
         alt=""
         width={64}
         height={64}
